@@ -148,3 +148,49 @@ def test_no_api_key_in_the_repository():
 
     found = subprocess.run(["git", "grep", "-n", "-E", r"sk_live_[A-Za-z0-9_-]{8,}"], capture_output=True, text=True, cwd=ROOT)
     assert found.stdout == "", "an API key is committed"
+
+
+class FakeCaption:
+    def __init__(self, code):
+        self.code = code
+
+    def generate_txt_captions(self):
+        return f"the text of the {self.code} captions"
+
+
+def fake_tube(monkeypatch, codes, reason=None):
+    class YouTube:
+        captions = [FakeCaption(code) for code in codes]
+
+        def __init__(self, url):
+            pass
+
+        def check_availability(self):
+            if reason:
+                raise type(reason, (Exception,), {})()
+
+    monkeypatch.setattr(adapters.importlib, "import_module", lambda name: type("Module", (), {"YouTube": YouTube}))
+
+
+@pytest.mark.parametrize("codes,expected", [
+    (["a.en", "en"], "en"), (["a.en", "en-US"], "en-US"), (["de", "a.en"], "a.en"), (["en.x1Y2", "a.en"], "en.x1Y2"),
+])
+def test_pick_caption_matches_regional_variants_and_prefers_manual(codes, expected):
+    assert adapters.pick_caption([FakeCaption(code) for code in codes], "en").code == expected
+
+
+def test_tube_reads_the_picked_track(monkeypatch):
+    fake_tube(monkeypatch, ["de", "a.en"])
+    result = adapters.pytube("abc", "en")
+    assert result.ok and result.chars == len("the text of the a.en captions")
+
+
+def test_tube_names_a_block_instead_of_no_subtitles(monkeypatch):
+    fake_tube(monkeypatch, [], reason="BotDetection")
+    result = adapters.pytubefix("abc", "en")
+    assert result.error == "BotDetection" and result.error in adapters.BLOCK_ERRORS
+
+
+def test_tube_without_the_language_is_no_subtitles(monkeypatch):
+    fake_tube(monkeypatch, ["de"])
+    assert adapters.pytube("abc", "en").error == "no_subtitles"

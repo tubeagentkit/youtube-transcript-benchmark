@@ -5,6 +5,7 @@ request. An adapter must use only what the method documents publicly, and must c
 the short error names listed in ERROR_NAMES instead of returning free text.
 """
 import glob
+import importlib
 import json
 import os
 import re
@@ -21,7 +22,7 @@ from dataclasses import dataclass, field
 MIN_CHARS = 20  # a result shorter than this does not count as a transcript
 TIMEOUT_S = 90
 
-BLOCK_ERRORS = {"RequestBlocked", "IpBlocked", "bot_check", "http_429"}
+BLOCK_ERRORS = {"RequestBlocked", "IpBlocked", "BotDetection", "bot_check", "http_429"}
 
 
 @dataclass
@@ -86,6 +87,48 @@ def ytapi(video_id: str, language: str) -> Result:
         return Result(len(text) >= MIN_CHARS, error="" if len(text) >= MIN_CHARS else "empty", chars=len(text))
 
     return _timed(call)
+
+
+# --- pytube and pytubefix (same caption interface: pytubefix began as a fork of pytube) --------------
+
+def caption_language(code: str) -> str:
+    """Language of a caption code: "a.en" (automatic), "en-US" and "en.abc123" (a named track) are all "en"."""
+    return code.removeprefix("a.").split(".")[0].split("-")[0]
+
+
+def pick_caption(captions, language: str):
+    """Same rule as pick_track: any regional variant of the language, manual before automatic."""
+    matching = [c for c in captions if caption_language(c.code) == language]
+    matching.sort(key=lambda c: c.code.startswith("a."))
+    return matching[0] if matching else None
+
+
+def _tube(module_name: str, video_id: str, language: str) -> Result:
+    def call():
+        try:
+            video = importlib.import_module(module_name).YouTube(f"https://www.youtube.com/watch?v={video_id}")
+            captions = list(video.captions)
+            if not captions:
+                video.check_availability()  # an empty list can hide a block: this names the reason
+            track = pick_caption(captions, language)
+            if track is None:
+                return Result(False, error="no_subtitles")
+            text = track.generate_txt_captions()
+        except urllib.error.HTTPError as exc:
+            return Result(False, error=f"http_{exc.code}")
+        except Exception as exc:  # classify by class name, never by message
+            return Result(False, error=type(exc).__name__)
+        return Result(len(text) >= MIN_CHARS, error="" if len(text) >= MIN_CHARS else "empty", chars=len(text))
+
+    return _timed(call)
+
+
+def pytube(video_id: str, language: str) -> Result:
+    return _tube("pytube", video_id, language)
+
+
+def pytubefix(video_id: str, language: str) -> Result:
+    return _tube("pytubefix", video_id, language)
 
 
 # --- yt-dlp -----------------------------------------------------------------------------------------
@@ -186,10 +229,12 @@ def gyt(video_id: str, language: str) -> Result:
     return _timed(call)
 
 
-ADAPTERS = {"ytapi": ytapi, "ytdlp": ytdlp, "gyt": gyt}
+ADAPTERS = {"ytapi": ytapi, "ytdlp": ytdlp, "pytube": pytube, "pytubefix": pytubefix, "gyt": gyt}
 
 LABELS = {
     "ytapi": "youtube-transcript-api (library)",
     "ytdlp": "yt-dlp (command line)",
+    "pytube": "pytube (library)",
+    "pytubefix": "pytubefix (library)",
     "gyt": "GetYouTubeTranscript (hosted API, run by this repo's maintainers)",
 }

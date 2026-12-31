@@ -30,6 +30,11 @@ MAX_CONSECUTIVE_BLOCKS = 5
 
 def tool_versions() -> dict:
     versions = {"youtube-transcript-api": importlib.metadata.version("youtube-transcript-api")}
+    for package in ("pytube", "pytubefix"):
+        try:
+            versions[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            pass
     sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     if sha:
         versions["harness"] = sha
@@ -47,7 +52,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--env", required=True, help="where the requests come from, e.g. 'GitHub Actions runner'")
     parser.add_argument("--env-slug", required=True, help="short file-name label, e.g. actions or home")
-    parser.add_argument("--methods", default="ytapi,ytdlp,gyt")
+    parser.add_argument("--methods", default="ytapi,ytdlp,pytube,pytubefix,gyt")
     parser.add_argument("--videos", default=str(ROOT / "videos.csv"))
     parser.add_argument("--limit", type=int, default=0, help="only the first N videos (for testing)")
     args = parser.parse_args()

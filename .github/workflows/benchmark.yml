@@ -7,7 +7,7 @@ on:
     inputs:
       methods:
         description: "Comma-separated methods to run"
-        default: "ytapi,ytdlp,gyt"
+        default: "ytapi,ytdlp,pytube,pytubefix,gyt"
       slug:
         description: "Results file slug (results/<date>-<slug>.jsonl)"
         default: "actions"
@@ -27,11 +27,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: pip install youtube-transcript-api "yt-dlp[default]"
+      - run: pip install youtube-transcript-api "yt-dlp[default]" pytube pytubefix
       - name: Run the benchmark
         env:
           GYT_API_KEY: ${{ secrets.GYT_API_KEY }}
-        run: python harness/run.py --env "GitHub Actions runner (ubuntu-latest, hosted cloud IP)" --env-slug "${{ inputs.slug || 'actions' }}" --methods "${{ inputs.methods || 'ytapi,ytdlp,gyt' }}"
+        run: python harness/run.py --env "GitHub Actions runner (ubuntu-latest, hosted cloud IP)" --env-slug "${{ inputs.slug || 'actions' }}" --methods "${{ inputs.methods || 'ytapi,ytdlp,pytube,pytubefix,gyt' }}"
       - name: Summarise
         run: python harness/analyze.py
       - name: Commit results

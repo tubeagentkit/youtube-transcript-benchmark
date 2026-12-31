@@ -12,6 +12,8 @@ For each combination of video and method: did the method return a transcript (at
 |---|---|---|
 | `ytapi` | [youtube-transcript-api](https://github.com/jdepoix/youtube-transcript-api), latest release; picks the track with `list()` by language prefix, then fetches it | Free library. Fetches directly from YouTube. |
 | `ytdlp` | [yt-dlp](https://github.com/yt-dlp/yt-dlp), latest release, installed as `yt-dlp[default]` with node enabled (`--js-runtimes node`), `--skip-download --write-subs --write-auto-subs --sub-langs <lang>` | Free command line tool. Latency includes starting the process. |
+| `pytube` | [pytube](https://github.com/pytube/pytube), latest release; `YouTube(url).captions`, then `generate_txt_captions()` | Free library. Added 2026-12-31, after its first releases since 2023. |
+| `pytubefix` | [pytubefix](https://github.com/JuanBindez/pytubefix), latest release; same calls | Free library, began as a fork of pytube. Added 2026-12-31. When either library returns an empty caption list we call its `check_availability()`, so a block is recorded as `BotDetection` and not as "no subtitles". |
 | `gyt` | GetYouTubeTranscript hosted API, documented `GET /api/v1/transcript` | Run by the maintainers of this repository, so read its numbers with that in mind. It is used as a black box, through its public documentation only. |
 
 Other hosted services are welcome by pull request (see `CONTRIBUTING.md`). A method is only added with an adapter that uses what the service documents publicly.
@@ -79,7 +81,7 @@ Price, behaviour at volume, rate limits, long-term reliability, proxy setups, ac
 
 ## Conflict of interest
 
-The maintainers of this repository run one of the three tested services. To limit the effect: the sample was frozen before any result, the harness and raw data are public, failures are classified instead of hidden, the same rules apply to all methods, and results that are unfavourable to the hosted API are published like any other. If you find a mistake in how any method is run, open an issue.
+The maintainers of this repository run one of the tested services. To limit the effect: the sample was frozen before any result, the harness and raw data are public, failures are classified instead of hidden, the same rules apply to all methods, and results that are unfavourable to the hosted API are published like any other. If you find a mistake in how any method is run, open an issue.
 
 ## Incidents
 
