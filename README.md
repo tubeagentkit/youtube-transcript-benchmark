@@ -4,6 +4,26 @@ An open, reproducible benchmark of ways to get a YouTube transcript: how often e
 
 The short version, which the tables below generate from the raw results: **where you run matters at least as much as which method you pick.** A method that works from a home connection can fail on its first request from a cloud server. Each result states the network it came from.
 
+## Does the API return the language spoken in the video?
+
+Not always. Many talks carry captions in several languages, and an API that picks English for you returns a translation of a Spanish or Japanese talk. It looks like a valid transcript, so nothing fails and nobody notices.
+
+20 videos, 11 in English and 9 in other languages, one try each:
+
+| API | Spoken language returned | Measured by |
+|---|---|---|
+| ScrapeCreators | 19 of 20 | [AnyAPI](https://github.com/getanyapi-com/api-benchmarks), 2026-12-18 |
+| Supadata | 19 of 20 | AnyAPI, 2026-12-18 |
+| TranscriptAPI | 16 of 20 | AnyAPI, 2026-12-18 |
+| GetYouTubeTranscript, no language named | 16 of 20 | us, 2026-12-31 |
+| GetYouTubeTranscript, spoken language named | 20 of 20 | us, 2026-12-31 |
+
+The video list is AnyAPI's, which sells its own API and tested 14 services; its repository has all of them. GetYouTubeTranscript is ours. Its default is English, which is why four talks (Spanish, Japanese, Portuguese, Italian) came back in English until the request named the language. The two parties checked differently: AnyAPI looks for two spoken phrases per video, our script judges the language of the whole text. Neither says how accurate the words are.
+
+Whichever API you use: name the language when you know it, and compare the language code in the answer with what you asked for.
+
+Script, video list and raw results are in [`spoken-language/`](spoken-language). Run it with `GYT_API_KEY=... python3 spoken-language/check.py`; to test another API, add one function.
+
 ## Results
 
 <!-- results:start -->
