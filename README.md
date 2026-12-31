@@ -27,6 +27,53 @@ Script, video list and raw results are in [`spoken-language/`](spoken-language).
 ## Results
 
 <!-- results:start -->
+### 2026-12-31: GitHub Actions runner (ubuntu-latest, hosted cloud IP)
+
+54 videos. Tools: youtube-transcript-api 1.2.6, pytube 17.1.0, pytubefix 11.5.0, harness 8ea7546, yt-dlp 2026.12.12, yt-dlp-ejs 0.9.0, js-runtime node. Data: `results/2026-12-31-actions-libraries.jsonl` (and `2026-12-31-actions-libraries-hosted.jsonl` when present).
+
+| Method | Success on videos with captions | p50 latency | p95 latency | Not attempted (blocked) |
+|---|---|---|---|---|
+| pytube (library) | 0% (0/5) | n/a | n/a | 49 |
+| pytubefix (library) | 0% (0/5) | n/a | n/a | 49 |
+| youtube-transcript-api (library) | 0% (0/5) | n/a | n/a | 49 |
+| yt-dlp (command line) | 0% (0/5) | n/a | n/a | 49 |
+
+<details><summary>By category</summary>
+
+| Category | pytube | pytubefix | ytapi | ytdlp |
+|---|---|---|---|---|
+| de_any | n/a | n/a | n/a | n/a |
+| en_auto_only | n/a | n/a | n/a | n/a |
+| en_auto_only_long | n/a | n/a | n/a | n/a |
+| en_manual_long | n/a | n/a | n/a | n/a |
+| en_manual_medium | n/a | n/a | n/a | n/a |
+| en_manual_short | 0% (0/5) | 0% (0/5) | 0% (0/5) | 0% (0/5) |
+| es_any | n/a | n/a | n/a | n/a |
+| hi_any | n/a | n/a | n/a | n/a |
+| ja_any | n/a | n/a | n/a | n/a |
+| short_video | n/a | n/a | n/a | n/a |
+
+</details>
+
+<details><summary>Edge cases (outcome counts)</summary>
+
+| Case | Method | Outcomes |
+|---|---|---|
+| age_restricted | pytube | not_attempted_after_blocks: 3 |
+| age_restricted | pytubefix | not_attempted_after_blocks: 3 |
+| age_restricted | ytapi | not_attempted_after_blocks: 3 |
+| age_restricted | ytdlp | not_attempted_after_blocks: 3 |
+| no_captions | pytube | not_attempted_after_blocks: 4 |
+| no_captions | pytubefix | not_attempted_after_blocks: 4 |
+| no_captions | ytapi | not_attempted_after_blocks: 4 |
+| no_captions | ytdlp | not_attempted_after_blocks: 4 |
+| unavailable | pytube | not_attempted_after_blocks: 3 |
+| unavailable | pytubefix | not_attempted_after_blocks: 3 |
+| unavailable | ytapi | not_attempted_after_blocks: 3 |
+| unavailable | ytdlp | not_attempted_after_blocks: 3 |
+
+</details>
+
 ### 2026-12-28: GitHub Actions runner (ubuntu-latest, hosted cloud IP)
 
 54 videos. Tools: youtube-transcript-api 1.2.6, harness 779542b, yt-dlp 2026.12.12, yt-dlp-ejs 0.9.0, js-runtime node. Data: `results/2026-12-28-actions.jsonl` (and `2026-12-28-actions-hosted.jsonl` when present).
