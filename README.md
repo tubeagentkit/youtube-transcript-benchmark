@@ -27,6 +27,36 @@ Script, video list and raw results are in [`spoken-language/`](spoken-language).
 ## Results
 
 <!-- results:start -->
+### 2026-12-31: home network, India (residential)
+
+5 videos. Tools: youtube-transcript-api 1.2.6, pytube 17.1.0, pytubefix 11.5.0, harness a597aeb, yt-dlp 2026.12.12, yt-dlp-ejs 0.9.0, js-runtime node. Data: `results/2026-12-31-home-libraries.jsonl` (and `2026-12-31-home-libraries-hosted.jsonl` when present).
+
+| Method | Success on videos with captions | p50 latency | p95 latency | Not attempted (blocked) |
+|---|---|---|---|---|
+| pytube (library) | 100% (5/5) | 964 ms | 2790 ms | 0 |
+| pytubefix (library) | 100% (5/5) | 1563 ms | 2645 ms | 0 |
+| youtube-transcript-api (library) | 100% (5/5) | 1060 ms | 1225 ms | 0 |
+| yt-dlp (command line) | 100% (5/5) | 8845 ms | 11.4 s | 0 |
+
+<details><summary>By category</summary>
+
+| Category | pytube | pytubefix | ytapi | ytdlp |
+|---|---|---|---|---|
+| en_auto_only | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| en_manual_medium | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| es_any | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| ja_any | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| short_video | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+
+</details>
+
+<details><summary>Edge cases (outcome counts)</summary>
+
+| Case | Method | Outcomes |
+|---|---|---|
+
+</details>
+
 ### 2026-12-31: GitHub Actions runner (ubuntu-latest, hosted cloud IP)
 
 54 videos. Tools: youtube-transcript-api 1.2.6, pytube 17.1.0, pytubefix 11.5.0, harness 8ea7546, yt-dlp 2026.12.12, yt-dlp-ejs 0.9.0, js-runtime node. Data: `results/2026-12-31-actions-libraries.jsonl` (and `2026-12-31-actions-libraries-hosted.jsonl` when present).
@@ -848,6 +878,12 @@ Written by hand on 2026-10-18 from the tables above. One day, two networks, 54 v
 - **The library's score is partly circular.** The caption labels used to build the sample came from youtube-transcript-api, from a home connection. A video was only accepted into a "has captions" category if the library could list its tracks. That favours the library and says nothing for or against the other two methods.
 - **One network per type, one day.** A different home connection, country or week can give different results. Cloud addresses are not all treated alike either.
 - **Each method ran the way its documentation recommends, after we corrected our own setup three times.** The corrections and why are in [METHODOLOGY.md](METHODOLOGY.md). The earlier runs are in the results folder, marked superseded.
+
+**Added on 2026-12-31: pytube and pytubefix, five videos each**
+
+- **The network decided the outcome, not the library.** From a home connection, youtube-transcript-api, yt-dlp, pytube and pytubefix each got the captions of all five videos. On a GitHub-hosted runner the same four versions were blocked on all five attempts.
+- **yt-dlp was the slowest at home**, about 9 s per video against 1 to 2 s for the three libraries. It starts a process each time and fetches more than the captions.
+- **Five videos per method is a small sample.** It shows whether a method works at all on a network, not how often.
 
 How to read these: success is counted over attempted requests on videos that have captions. Requests a method never attempted because its network was blocked are counted separately, not as failures. Latency is for successes only and, for the hosted API, for uncached responses only. 54 videos support broad patterns, not small differences. Read [METHODOLOGY.md](METHODOLOGY.md) for the details and the limits of the sample before quoting any number.
 
