@@ -6,7 +6,8 @@ captions of a Spanish talk: a valid transcript, but not what the speaker said.
     GYT_API_KEY=... python3 spoken-language/check.py            # prints a summary, writes results/<date>.csv
 
 The language is judged from the returned text (alphabet and common words), not from the language label in the
-answer. To test another API, write a function like get_youtube_transcript() below and add it to SERVICES.
+answer. Each video is asked for three ways: no language, language=original (the API finds out what is spoken), and the
+spoken language by name. To test another API, write a function like get_youtube_transcript() below and add it to SERVICES.
 """
 import concurrent.futures
 import csv
@@ -55,30 +56,31 @@ def get_youtube_transcript(video_id, language):
     with urllib.request.urlopen(request, timeout=60) as response:
         body = json.load(response)
     data = body.get("data", body)
-    return data["transcript"], data["language_code"]
+    return data["transcript"], data["language_code"], data.get("original_language")
 
 
 SERVICES = {"GetYouTubeTranscript": get_youtube_transcript}
+ORIGINAL = "original"
 
 
 def check(job):
     service, video, asked = job
     row = {"service": service, "video_id": video["id"], "spoken": video["spoken"], "asked": asked or "(nothing)"}
     try:
-        text, label = SERVICES[service](video["id"], asked)
+        text, label, says_spoken = SERVICES[service](video["id"], asked)
         found = text_language(text)
-        return {**row, "label": label, "text_is": found or "unclear", "words": len(text.split()), "right": found == video["spoken"], "error": ""}
+        return {**row, "label": label, "says_spoken": says_spoken or "", "text_is": found or "unclear", "words": len(text.split()), "right": found == video["spoken"], "error": ""}
     except urllib.error.HTTPError as error:
-        return {**row, "label": "", "text_is": "", "words": 0, "right": False, "error": f"http_{error.code}"}
+        return {**row, "label": "", "says_spoken": "", "text_is": "", "words": 0, "right": False, "error": f"http_{error.code}"}
     except Exception as error:
-        return {**row, "label": "", "text_is": "", "words": 0, "right": False, "error": type(error).__name__}
+        return {**row, "label": "", "says_spoken": "", "text_is": "", "words": 0, "right": False, "error": type(error).__name__}
 
 
 def main():
     if not os.environ.get("GYT_API_KEY"):
         sys.exit("Set GYT_API_KEY first.")
     videos = list(csv.DictReader(open(HERE / "videos.csv", encoding="utf-8")))
-    jobs = [(service, video, asked) for service in SERVICES for asked_by_name in (False, True) for video in videos for asked in [video["spoken"] if asked_by_name else None]]
+    jobs = [(service, video, asked) for service in SERVICES for mode in (None, ORIGINAL, "by name") for video in videos for asked in [video["spoken"] if mode == "by name" else mode]]
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         rows = list(pool.map(check, jobs))
     target = HERE / "results" / f"{datetime.datetime.now(datetime.timezone.utc).date()}.csv"
@@ -87,7 +89,8 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     for service in SERVICES:
-        for name, group in (("no language named", [r for r in rows if r["service"] == service and r["asked"] == "(nothing)"]), ("spoken language named", [r for r in rows if r["service"] == service and r["asked"] != "(nothing)"])):
+        for name, asked_this_way in (("no language named", lambda asked: asked == "(nothing)"), ("language=original", lambda asked: asked == ORIGINAL), ("spoken language named", lambda asked: asked not in ("(nothing)", ORIGINAL))):
+            group = [r for r in rows if r["service"] == service and asked_this_way(r["asked"])]
             print(f"{service}, {name}: {sum(r['right'] for r in group)} of {len(group)}", [f"{r['video_id']} {r['spoken']}->{r['text_is'] or r['error']}" for r in group if not r["right"]])
 
 
